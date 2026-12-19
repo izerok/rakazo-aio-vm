@@ -1,0 +1,41 @@
+# Rakazo VM/AIO 验收包（2026-12-20）
+
+派单：VM qcow2 首启自装 + Docker AIO 评估/一键包 + 冒烟建 bot 发任务 + 视觉核验。
+基线：elie222/rakazo v0.36.0（2026-12-19，12,141★，Apache-2.0）。
+
+## 交付
+
+私有仓 `izerok/rakazo-aio-vm`（main），Release `v0.36.0-1`（prerelease）含 qcow2+SHA256+引导图。
+
+1. **Docker 一键包（推荐）** `compose/`：上游 standalone 原样 vendored（1330 行）+ 钉版 .env.example
+   + start/stop/backup 脚本。明示多容器（5 常驻+3 一次性），默认绑 127.0.0.1:5173。
+2. **AIO 单容器（实验）** `aio/`：DinD（docker:27-dind 内嵌 dockerd 跑官方栈），
+   compose.aio.yml 一键起。⚠️ privileged 等同宿主 root，只尝鲜。
+   评估结论：非 privileged 真单容器不成立——bot 桌面是 supervisor 经 docker.sock
+   起的 sibling 容器；DinD 是唯一字面单容器，权限面反而更大，故不作推荐。
+3. **VM qcow2** `vm/` + Release 产物：Ubuntu 24.04 cloud 基镜像（SHA256 校验）扩 40G，
+   virt-customize 烤入 cloud-init seed（rakazo/rakazo 首登改密）+ firstboot 服务
+   （装 Docker 官方源→按局域网 IP 写 .env→起栈→motd 写地址）+ rakazo-status/set-address。
+   镜像无预装 Docker/镜像/密钥，首启联网 5–30 分钟。导入指南 vm/README-VM.md（PVE/fnOS）。
+   qcow2 583MB，SHA256 `66b2bf1face7e8075b7168609f43a25e40a2ba4693fe70220bd419990a3a8da8`。
+
+## 证据分级
+
+| 项 | 结果 | 级别 |
+|---|---|---|
+| 官方形态核查（standalone/cloud-init/镜像 tag） | 5 常驻+3 一次性、3 GHCR 镜像 v0.36.0 多架构存在 | 实查（gh api+manifest） |
+| 镜像体积 | app 0.45GB / computer 0.77GB 压缩层；拉取后 2.28/1.98GB | 实测（manifest+podman pull） |
+| compose config 渲染 | compose 版 + AIO 版均 `-q` 通过，服务表 9 个 | 实测（Compose v5.8.1） |
+| 脚本语法 | bash -n / sh -n / YAML 解析全过 | 实测 |
+| qcow2 构建 | qemu-img check 无错、40G 虚拟/583MB 实际；virt-ls 核验 compose+seed 在镜像内、datasource 配置正确；ssh hostkey/machine-id 已清 | 实测 |
+| 引导图视觉核验 | docs/setup-guide.png 1280×860 真渲染目检：三卡无重叠裁切、文字可读、无 emoji | 实测（目检） |
+| 整栈起机冒烟 | **未实跑**：沙箱无容器运行时（podman overlay 需 /dev/fuse 不存在、vfs 被 seccomp 拦 keyring），私有仓 Actions 计费拦截 job 未启动 | 未验证（workflow 已备：smoke-compose/build-aio/build-vm） |
+| VM 开机首装 | **未实跑**：沙箱无 KVM，TCG+内存不足以在时限内装完 | 未验证（build-vm workflow 含开机冒烟步） |
+| 建 bot 发任务 | **未实跑**：需整栈起机 + 模型 key（无 key 时任务必然失败）；路径已写入首启引导（注册→连模型→建 bot） | 未验证 |
+
+## 待用户/项目经理
+
+- 在 fnOS/PVE 任选一台真机：compose 版 `./start.sh` 或导入 qcow2，注册+连模型+建 bot 发任务，
+  回报截图后才算好用确认（当前好用 0）。
+- 私有仓 Actions 计费拦截未处理（按既有口径不催 Billing，本地验证为准，CI 证据缺失已标注）。
+- AIO 是否要推 GHCR 镜像、仓是否转公开，待拍板（默认私有、未推镜像）。
