@@ -5,7 +5,10 @@
 
 ## 交付
 
-私有仓 `izerok/rakazo-aio-vm`（main），Release `v0.36.0-1`（prerelease）含 qcow2+SHA256+引导图。
+公开仓 https://github.com/izerok/rakazo-aio-vm（main），Release `v0.36.0-1`（prerelease）含 qcow2+SHA256+引导图。
+qcow2 直链：https://github.com/izerok/rakazo-aio-vm/releases/download/v0.36.0-1/rakazo-v0.36.0-ubuntu2404.qcow2
+AIO 镜像：`ghcr.io/izerok/rakazo-aio:v0.36.0`（=latest，amd64+arm64，匿名可拉）
+digest `sha256:627366658692ec38efec4753c4f5833170155ad3ae10cd27acd696ca53c9b244`。
 
 1. **Docker 一键包（推荐）** `compose/`：上游 standalone 原样 vendored（1330 行）+ 钉版 .env.example
    + start/stop/backup 脚本。明示多容器（5 常驻+3 一次性），默认绑 127.0.0.1:5173。
@@ -29,13 +32,12 @@
 | 脚本语法 | bash -n / sh -n / YAML 解析全过 | 实测 |
 | qcow2 构建 | qemu-img check 无错、40G 虚拟/583MB 实际；virt-ls 核验 compose+seed 在镜像内、datasource 配置正确；ssh hostkey/machine-id 已清 | 实测 |
 | 引导图视觉核验 | docs/setup-guide.png 1280×860 真渲染目检：三卡无重叠裁切、文字可读、无 emoji | 实测（目检） |
-| 整栈起机冒烟 | **未实跑**：沙箱无容器运行时（podman overlay 需 /dev/fuse 不存在、vfs 被 seccomp 拦 keyring），私有仓 Actions 计费拦截 job 未启动 | 未验证（workflow 已备：smoke-compose/build-aio/build-vm） |
-| VM 开机首装 | **未实跑**：沙箱无 KVM，TCG+内存不足以在时限内装完 | 未验证（build-vm workflow 含开机冒烟步） |
-| 建 bot 发任务 | **未实跑**：需整栈起机 + 模型 key（无 key 时任务必然失败）；路径已写入首启引导（注册→连模型→建 bot） | 未验证 |
+| 整栈起机冒烟（compose） | CI run 50516457708 success：web 200、首屏截图目检（注册页正常）、/ready 200、注册→建 bot→发任务无模型 400 正确拒绝，断言链全过 | 实测（GitHub Actions） |
+| AIO 起机冒烟 | CI run 50517971195 success：DinD 内层全栈 web 200、注册→建 bot→400 断言全过（首轮 cgroup threaded mode 失败，改走官方 dockerd-entrypoint 后修复） | 实测（GitHub Actions） |
+| VM 开机首装 | CI run 50516791040 success（7m06s）：KVM 真启动 qcow2，首启自装 Docker+拉镜像到 web 就绪，截图证据在 artifact | 实测（GitHub Actions） |
+| 建 bot 发任务（真模型） | 无模型 key 时 400 正确拒绝已实测；真跑通需模型 key，未验 | 部分实测 |
 
 ## 待用户/项目经理
 
-- 在 fnOS/PVE 任选一台真机：compose 版 `./start.sh` 或导入 qcow2，注册+连模型+建 bot 发任务，
-  回报截图后才算好用确认（当前好用 0）。
-- 私有仓 Actions 计费拦截未处理（按既有口径不催 Billing，本地验证为准，CI 证据缺失已标注）。
-- AIO 是否要推 GHCR 镜像、仓是否转公开，待拍板（默认私有、未推镜像）。
+- 在 fnOS/PVE 任选一台真机：compose 版 `./start.sh` 或导入 qcow2，注册+连模型+建 bot 发真任务，
+  回报截图后才算好用确认（当前好用 0；CI 已验到无模型 400 为止）。
