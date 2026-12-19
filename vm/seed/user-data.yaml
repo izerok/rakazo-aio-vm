@@ -1,6 +1,8 @@
 #cloud-config
 # Rakazo VM 内置 cloud-init seed（烤进 qcow2 的 /var/lib/cloud/seed/nocloud/）
-# 默认账号 rakazo / rakazo，首次登录强制改密。仅内网使用，勿把 SSH/5173 暴露公网。
+# 默认账号 rakazo / rakazo，仅控制台登录（SSH 密码登录禁用，防默认口令被扫）。
+# 密码不过期：过期强制改密在 VNC 控制台会陷入 PAM 改密循环（OutcomeGo qcow2 实证教训），
+# 改由 motd/banner 提示首登立即 passwd 改密。仅内网使用，勿把 5173 暴露公网。
 hostname: rakazo
 manage_etc_hosts: true
 users:
@@ -8,9 +10,9 @@ users:
     groups: [sudo]
     shell: /bin/bash
     sudo: ALL=(ALL) NOPASSWD:ALL
-ssh_pwauth: true
+ssh_pwauth: false
 chpasswd:
-  expire: true
+  expire: false
   list: |
     rakazo:rakazo
 growpart:
@@ -20,4 +22,4 @@ resize_rootfs: true
 runcmd:
   - systemctl enable rakazo-firstboot.service rakazo.service || true
   - systemctl start rakazo-firstboot.service || true
-final_message: "Rakazo VM 首启中：装 Docker+拉镜像约 5-30 分钟，登录看 motd 或跑 rakazo-status"
+final_message: "Rakazo VM 首启中：装 Docker+拉镜像约 5-30 分钟，控制台登录 rakazo/rakazo 后跑 rakazo-status，并立即 passwd 改密"

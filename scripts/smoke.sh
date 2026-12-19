@@ -33,8 +33,8 @@ if [ "$ok" != 1 ]; then
   log "❌ web 未就绪，日志 smoke-out/logs.txt"; exit 1
 fi
 
-# API 健康（web 同源代理 /api；直连 3100 仅 compose 版绑了 loopback）
-curl -s -o smoke-out/api-health.txt -w 'api-direct HTTP %{http_code}\n' http://127.0.0.1:3100/health || true
+# API 健康（/ready 含 DB 就绪，比 /health 更严；直连 3100 仅 compose 版绑了 loopback）
+curl -s -o smoke-out/api-health.txt -w 'api-ready HTTP %{http_code}\n' http://127.0.0.1:3100/ready || true
 cat smoke-out/api-health.txt 2>/dev/null || true
 grep -oiE '<title>[^<]*</title>' smoke-out/index.html | head -1 | tee smoke-out/title.txt || true
 
@@ -55,5 +55,9 @@ if [ -n "$CHROME" ]; then
   ls -lh smoke-out/web-first-screen.png 2>/dev/null || log "⚠️ 截图未生成"
 else
   log "⚠️ 无 Chrome，跳过截图（只验 HTTP/DOM 壳）"
+fi
+if [ "${SMOKE_API:-0}" = 1 ]; then
+  log "跑 API 断言链（注册→建 bot→发任务；无 key 期望 400 正确拒绝）…"
+  bash scripts/smoke-api.sh 2>&1 | tee smoke-out/smoke-api.txt
 fi
 log "✅ 冒烟通过（栈健康+首屏可达）。建 bot 发任务需模型 key，见 README。"

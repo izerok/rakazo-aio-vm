@@ -29,6 +29,10 @@ cd compose && ./start.sh        # 首启拉约 1.4GB 镜像，自动生成密钥
 局域网/域名访问改 `compose/.env`（注释里有三种口径），改完重跑 `./start.sh`。
 首个账号建好后把 `SIGNUPS_ENABLED=false` 关注册。停：`./stop.sh`；备份：`./backup.sh`。
 
+私有部署更稳的首启：起栈前设 `SIGNUPS_ENABLED=false` + `RAKAZO_FIRST_ACCOUNT_SETUP=true`，
+用一次性 setup link 建首账号（邮箱已验证态，server admin grant 才生效；开放注册的未验证
+账号 grant 了 admin 也不生效——上游实查坑）。命令见上游 `docs/self-host-accounts.md`。
+
 规格：官方最低 2 vCPU / 4GB（Rakazo 本体约 1GB，每个运行中的 bot 桌面最高 2GB），
 建议 4 vCPU / 8GB / 40GB 磁盘。Docker Engine 26+。
 
@@ -54,7 +58,7 @@ cd aio && docker compose -f compose.aio.yml up -d --build
 
 - 默认只绑 127.0.0.1；局域网直连是明文 HTTP，仅内网试用，公网必须反代 HTTPS。
 - supervisor 持 docker.sock 是官方架构，宿主上不要跑不可信容器共用同一 Docker。
-- VM 默认账号 `rakazo/rakazo` 首登强制改密；不要克隆已首装的 VM 分发（密钥账号全复制）。
+- VM 默认账号 `rakazo/rakazo` 仅控制台、SSH 密码禁用、首登立即改密；不要克隆已首装的 VM 分发（密钥账号全复制）。
 
 ## 来源与许可
 

@@ -12,6 +12,7 @@ jobs:
       - name: 构建 AIO 镜像
         run: cd aio && docker compose -f compose.aio.yml build
       - name: privileged 起 AIO 冒烟
+        env: { SMOKE_API: "1" }
         run: bash scripts/smoke.sh aio
       - name: 失败时收日志
         if: failure()

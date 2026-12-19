@@ -60,6 +60,7 @@ done
 url=$(sed -n 's/^RAKAZO_PUBLIC_URL=//p' /opt/rakazo/.env)
 cat > /etc/motd <<EOF
 Rakazo 已就绪：${url}
+  0) 控制台默认口令 rakazo/rakazo 请立即 passwd 改密（SSH 密码登录默认禁用）
   1) 浏览器打开上面地址，注册首个账号
   2) 设置→模型 连模型（OpenRouter / Claude / ChatGPT 订阅 / 本地模型）
   3) 建 bot 发任务；随后把 /opt/rakazo/.env 的 SIGNUPS_ENABLED 改 false 并 systemctl restart rakazo

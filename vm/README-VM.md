@@ -25,7 +25,9 @@ qm start 900
 
 ## 首启
 
-1. 开机后控制台/SSH 登录：`rakazo / rakazo`（**首次登录强制改密**）。
+1. 开机后**控制台**登录：`rakazo / rakazo`，立即 `passwd` 改密（密码不过期——过期强制
+   改密在 VNC 控制台会陷入 PAM 循环，OutcomeGo qcow2 实证；SSH 密码登录默认禁用防扫，
+   改密后想开 SSH 密码：`sudo sed -i 's/^PasswordAuthentication no/PasswordAuthentication yes/' /etc/ssh/sshd_config.d/*.conf; sudo systemctl restart ssh`，或加公钥到 `~/.ssh/authorized_keys`）。
 2. 看进度：`rakazo-status` 或 `journalctl -u rakazo-firstboot -f`。
 3. 就绪后 motd 会写地址（形如 `http://192.168.1.50:5173`），浏览器打开注册首个账号。
 4. 设置→模型 连模型（OpenRouter key / Claude / ChatGPT 订阅 / 本地模型）。

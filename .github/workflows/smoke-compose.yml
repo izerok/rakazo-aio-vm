@@ -14,6 +14,7 @@ jobs:
           cp compose/.env.example compose/.env
           cd compose && docker compose config -q && docker compose config --services
       - name: 起栈冒烟（健康+首屏截图）
+        env: { SMOKE_API: "1" }
         run: bash scripts/smoke.sh compose
       - name: 失败时收日志
         if: failure()

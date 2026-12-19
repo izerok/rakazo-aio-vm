@@ -17,7 +17,7 @@
    virt-customize 烤入 cloud-init seed（rakazo/rakazo 首登改密）+ firstboot 服务
    （装 Docker 官方源→按局域网 IP 写 .env→起栈→motd 写地址）+ rakazo-status/set-address。
    镜像无预装 Docker/镜像/密钥，首启联网 5–30 分钟。导入指南 vm/README-VM.md（PVE/fnOS）。
-   qcow2 583MB，SHA256 `66b2bf1face7e8075b7168609f43a25e40a2ba4693fe70220bd419990a3a8da8`。
+   qcow2 583MB，SHA256 `2d74124a53d299c4a8bf87af347e4af1251376a194f6e815d560e9c5fcdf6e1e`。
 
 ## 证据分级
 
