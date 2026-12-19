@@ -1,0 +1,5 @@
+[smoke-api] ✅ /ready 200
+[smoke-api] ✅ 注册 smoke-1797700930@example.local
+[smoke-api] ✅ 建 bot id=cmxuopvlcb17to3sjmbxb45ql
+[smoke-api] ✅ 发任务无模型正确拒绝 400（连模型后应 200）
+[smoke-api] ✅ 断言链全过

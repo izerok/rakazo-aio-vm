@@ -13,7 +13,11 @@ done
 chmod 600 .env
 
 echo "[rakazo-aio] 启动内层 dockerd…"
-dockerd --host=unix:///var/run/docker.sock >/var/log/dockerd.log 2>&1 &
+# 必须走官方 dockerd-entrypoint.sh：它做 cgroup v2 嵌套初始化，
+# 直接跑 dockerd 时内层容器会报 cgroupv2 threaded mode 起不来（CI 实证）。
+# 清掉容器重启后残留的 pid/sock，否则 dockerd 误判已有进程在跑。
+rm -f /var/run/docker.pid /var/run/docker.sock
+dockerd-entrypoint.sh dockerd --host=unix:///var/run/docker.sock >/var/log/dockerd.log 2>&1 &
 DOCKERD_PID=$!
 trap 'echo "[rakazo-aio] 停栈…"; docker compose down || true; kill $DOCKERD_PID || true' TERM INT
 

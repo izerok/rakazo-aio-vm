@@ -1,0 +1,6 @@
+NAME                  IMAGE                                                                                 COMMAND                  SERVICE      CREATED          STATUS                    PORTS
+rakazo-api-1          ghcr.io/elie222/rakazo/app:v0.36.0                                                    "sh /run/rakazo-secr…"   api          31 seconds ago   Up 16 seconds (healthy)   5173/tcp, 127.0.0.1:3100->3100/tcp, 7091/tcp
+rakazo-postgres-1     postgres:16@sha256:e17e86066e5ef83e0952a9347f5c792b7ece00972e2aa787a6986f471b3dd3d5   "sh /run/rakazo-secr…"   postgres     31 seconds ago   Up 29 seconds (healthy)   5432/tcp
+rakazo-supervisor-1   ghcr.io/elie222/rakazo/app:v0.36.0                                                    "sh /run/rakazo-secr…"   supervisor   31 seconds ago   Up 29 seconds (healthy)   3100/tcp, 5173/tcp, 7091/tcp
+rakazo-web-1          ghcr.io/elie222/rakazo/app:v0.36.0                                                    "sh /run/rakazo-secr…"   web          31 seconds ago   Up 5 seconds              3100/tcp, 7091/tcp, 127.0.0.1:5173->5173/tcp
+rakazo-worker-1       ghcr.io/elie222/rakazo/app:v0.36.0                                                    "sh /run/rakazo-secr…"   worker       31 seconds ago   Up 5 seconds (healthy)    3100/tcp, 5173/tcp, 7091/tcp
