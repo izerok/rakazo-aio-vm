@@ -3,7 +3,7 @@ name: rakazo-aio
 services:
   rakazo:
     build: .
-    image: rakazo-aio:v0.36.0
+    image: ghcr.io/izerok/rakazo-aio:v0.36.0
     privileged: true            # 内嵌 dockerd 必需；等同宿主 root，勿暴露公网
     restart: unless-stopped
     ports:

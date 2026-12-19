@@ -48,6 +48,14 @@ cd aio && docker compose -f compose.aio.yml up -d --build
 # 打开 http://127.0.0.1:5173
 ```
 
+或直接拉预构建镜像 `ghcr.io/izerok/rakazo-aio:v0.36.0`（amd64+arm64）：
+
+```bash
+docker run -d --name rakazo-aio --privileged --restart unless-stopped \
+  -p 127.0.0.1:5173:5173 -v rakazo-aio-docker:/var/lib/docker \
+  ghcr.io/izerok/rakazo-aio:v0.36.0
+```
+
 ## 升级
 
 改钉版号（`compose/.env` 两行 / `aio/Dockerfile` ENV / VM 内 `/opt/rakazo/.env`）后重跑启动脚本。
