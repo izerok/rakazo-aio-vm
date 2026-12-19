@@ -1,0 +1,5 @@
+smoke-out/
+compose/.env
+compose/backups/
+*.qcow2
+*.qcow2.sha256

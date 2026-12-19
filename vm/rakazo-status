@@ -1,0 +1,11 @@
+#!/usr/bin/env bash
+# Rakazo VM 状态一览
+echo "首装状态：$(cat /var/lib/rakazo/status 2>/dev/null || echo 未开始)"
+echo "本机 IP ：$(hostname -I 2>/dev/null | awk '{print $1}')"
+grep -E '^RAKAZO_PUBLIC_URL=' /opt/rakazo/.env 2>/dev/null || true
+if command -v docker >/dev/null && docker info >/dev/null 2>&1; then
+  (cd /opt/rakazo && docker compose ps) 2>/dev/null || echo "compose 栈未起"
+else
+  echo "Docker 未就绪（首装进行中？journalctl -u rakazo-firstboot -f）"
+fi
+curl -fsS -o /dev/null -w 'web 探活：HTTP %{http_code}\n' http://127.0.0.1:5173/ 2>/dev/null || echo "web 探活：未就绪"

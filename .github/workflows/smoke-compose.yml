@@ -1,0 +1,26 @@
+name: smoke-compose
+on:
+  workflow_dispatch:
+  push:
+    paths: ["compose/**", "scripts/**", ".github/workflows/smoke-compose.yml"]
+jobs:
+  smoke:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: compose config 渲染校验
+        run: |
+          cp compose/.env.example compose/.env
+          cd compose && docker compose config -q && docker compose config --services
+      - name: 起栈冒烟（健康+首屏截图）
+        run: bash scripts/smoke.sh compose
+      - name: 失败时收日志
+        if: failure()
+        run: cd compose && docker compose ps; docker compose logs --tail=300 > ../smoke-out/logs.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-compose-evidence
+          path: smoke-out/
+          retention-days: 14

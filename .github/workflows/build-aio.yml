@@ -1,0 +1,26 @@
+name: build-aio
+on:
+  workflow_dispatch:
+  push:
+    paths: ["aio/**", "scripts/**", ".github/workflows/build-aio.yml"]
+jobs:
+  aio:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    steps:
+      - uses: actions/checkout@v4
+      - name: 构建 AIO 镜像
+        run: cd aio && docker compose -f compose.aio.yml build
+      - name: privileged 起 AIO 冒烟
+        run: bash scripts/smoke.sh aio
+      - name: 失败时收日志
+        if: failure()
+        run: |
+          mkdir -p smoke-out
+          cd aio && docker compose -f compose.aio.yml ps; docker compose -f compose.aio.yml logs --tail=300 > ../smoke-out/aio-logs.txt || true
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-aio-evidence
+          path: smoke-out/
+          retention-days: 14

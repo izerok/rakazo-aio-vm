@@ -1,0 +1,16 @@
+[Unit]
+Description=Rakazo first-boot install (Docker + compose stack)
+After=network-online.target
+Wants=network-online.target
+ConditionPathExists=!/var/lib/rakazo/.installed
+
+[Service]
+Type=oneshot
+ExecStart=/usr/local/sbin/rakazo-firstboot
+RemainAfterExit=yes
+Restart=on-failure
+RestartSec=30
+TimeoutStartSec=3600
+
+[Install]
+WantedBy=multi-user.target

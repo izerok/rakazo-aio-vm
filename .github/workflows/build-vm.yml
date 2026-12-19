@@ -1,0 +1,65 @@
+name: build-vm
+on:
+  workflow_dispatch:
+    inputs:
+      boot_smoke:
+        description: "开机冒烟（KVM 首启自装到 web 就绪，约 15-30 分钟）"
+        type: boolean
+        default: true
+  push:
+    paths: ["vm/**", "compose/docker-compose.yml", ".github/workflows/build-vm.yml"]
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+      - name: 装构建工具
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq qemu-utils libguestfs-tools qemu-system-x86
+          sudo chmod 666 /dev/kvm 2>/dev/null || echo "无 /dev/kvm，开机冒烟将走 TCG 或跳过"
+      - name: 构建 qcow2
+        run: |
+          cd vm && ./build-qcow2.sh "$GITHUB_WORKSPACE/rakazo-v0.36.0-ubuntu2404.qcow2"
+          ls -lh "$GITHUB_WORKSPACE"/rakazo-*.qcow2*
+      - name: 开机冒烟（首启自装到 web 就绪）
+        if: ${{ github.event_name != 'workflow_dispatch' || inputs.boot_smoke }}
+        run: |
+          cp rakazo-v0.36.0-ubuntu2404.qcow2 /tmp/boot-test.qcow2
+          ACCEL="-machine accel=kvm:tcg -cpu host"
+          [ -w /dev/kvm ] || ACCEL="-machine accel=tcg -cpu max"
+          qemu-system-x86_64 $ACCEL -m 6144 -smp 4 \
+            -drive file=/tmp/boot-test.qcow2,format=qcow2,if=virtio \
+            -netdev user,id=n0,hostfwd=tcp::2222-:22,hostfwd=tcp::5173-:5173 \
+            -device virtio-net-pci,netdev=n0 \
+            -display none -serial file:/tmp/vm-serial.log -daemonize -pidfile /tmp/vm.pid
+          echo "等 web :5173（首装拉镜像，耐心）…"
+          ok=0
+          for i in $(seq 1 300); do
+            if curl -fsS -o /tmp/vm-index.html http://127.0.0.1:5173/ 2>/dev/null; then ok=1; echo "web 就绪（$((i*10))s）"; break; fi
+            sleep 10
+          done
+          mkdir -p smoke-out
+          cp /tmp/vm-serial.log smoke-out/ 2>/dev/null || true
+          [ -f /tmp/vm-index.html ] && cp /tmp/vm-index.html smoke-out/ || true
+          if [ "$ok" = 1 ] && command -v google-chrome >/dev/null; then
+            google-chrome --headless=new --no-sandbox --disable-gpu --window-size=1440,900 \
+              --virtual-time-budget=15000 --screenshot=smoke-out/vm-web-first-screen.png \
+              http://127.0.0.1:5173/ 2>/dev/null || true
+          fi
+          kill "$(cat /tmp/vm.pid)" 2>/dev/null || true
+          [ "$ok" = 1 ] || { echo "VM 首启未在时限内就绪，串口日志尾部："; tail -n 80 /tmp/vm-serial.log; exit 1; }
+      - uses: actions/upload-artifact@v4
+        with:
+          name: rakazo-vm-qcow2
+          path: |
+            rakazo-v0.36.0-ubuntu2404.qcow2
+            rakazo-v0.36.0-ubuntu2404.qcow2.sha256
+          retention-days: 30
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: vm-boot-evidence
+          path: smoke-out/
+          retention-days: 14

@@ -1,0 +1,18 @@
+# Rakazo AIO 实验版启动（单外层容器 + privileged，见 README 警告）
+name: rakazo-aio
+services:
+  rakazo:
+    build: .
+    image: rakazo-aio:v0.36.0
+    privileged: true            # 内嵌 dockerd 必需；等同宿主 root，勿暴露公网
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:5173:5173"   # 默认仅本机；局域网改 0.0.0.0 并设 RAKAZO_PUBLIC_URL
+    environment:
+      # RAKAZO_PUBLIC_URL: http://192.168.1.10:5173
+      # OPENROUTER_API_KEY: sk-or-...
+      SIGNUPS_ENABLED: "true"
+    volumes:
+      - rakazo-aio-docker:/var/lib/docker
+volumes:
+  rakazo-aio-docker:

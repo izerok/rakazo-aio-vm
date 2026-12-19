@@ -1,0 +1,14 @@
+#!/usr/bin/env bash
+# 改 Rakazo 对外地址（IP 变了/绑域名后跑）：sudo rakazo-set-address <IP或域名或完整URL>
+set -Eeuo pipefail
+[ "$(id -u)" = 0 ] || { echo "用 sudo 跑" >&2; exit 1; }
+[ $# -eq 1 ] || { echo "用法：sudo rakazo-set-address 192.168.1.50 | app.example.com | https://app.example.com" >&2; exit 2; }
+case "$1" in
+  http://*|https://*) url=${1%/} ;;
+  *.*.*.*) url="http://$1:5173" ;;
+  *) url="https://$1" ;;
+esac
+sed -i "s|^RAKAZO_PUBLIC_URL=.*|RAKAZO_PUBLIC_URL=${url}|" /opt/rakazo/.env
+echo "RAKAZO_PUBLIC_URL=${url}，重启栈…"
+systemctl restart rakazo
+echo "✅ 打开 ${url}（域名版须另有反代把 HTTPS 转到本机 5173）"

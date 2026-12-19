@@ -1,0 +1,10 @@
+Rakazo 一键包（compose / AIO / VM 三形态）
+
+vendored 文件：
+- compose/docker-compose.yml
+- aio/docker-compose.yml
+来源：elie222/rakazo v0.36.0 infra/compose/docker-compose.standalone.yml（原样，未修改）
+许可：Apache License 2.0（上游仓库许可）
+上游：https://github.com/elie222/rakazo
+
+其余脚本与文档为本包自写。Rakazo 镜像由官方 GHCR 分发，本包不包含其代码。
