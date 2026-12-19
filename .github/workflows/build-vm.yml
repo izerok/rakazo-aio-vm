@@ -19,6 +19,8 @@ jobs:
           sudo apt-get update -qq
           sudo apt-get install -y -qq qemu-utils libguestfs-tools qemu-system-x86
           sudo chmod 666 /dev/kvm 2>/dev/null || echo "无 /dev/kvm，开机冒烟将走 TCG 或跳过"
+          # supermin 要读宿主内核，runner 默认 /boot/vmlinuz 不可读会直接失败
+          sudo chmod 644 /boot/vmlinuz* 2>/dev/null || sudo apt-get install -y -qq linux-image-generic
       - name: 构建 qcow2
         run: |
           cd vm && ./build-qcow2.sh "$GITHUB_WORKSPACE/rakazo-v0.36.0-ubuntu2404.qcow2"
