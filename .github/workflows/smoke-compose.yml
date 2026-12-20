@@ -2,7 +2,7 @@ name: smoke-compose
 on:
   workflow_dispatch:
   push:
-    paths: ["compose/**", "scripts/**", ".github/workflows/smoke-compose.yml"]
+    paths: ["compose/**", "scripts/**", "docker-compose.yml", ".github/workflows/smoke-compose.yml"]
 jobs:
   smoke:
     runs-on: ubuntu-latest
@@ -23,5 +23,22 @@ jobs:
         if: always()
         with:
           name: smoke-compose-evidence
+          path: smoke-out/
+          retention-days: 14
+
+  smoke-single:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      - name: 单文件 config 渲染（无 .env）
+        run: docker compose config -q && docker compose config --images
+      - name: 单文件起栈冒烟
+        env: { SMOKE_API: "1" }
+        run: bash scripts/smoke.sh single
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: smoke-single-evidence
           path: smoke-out/
           retention-days: 14

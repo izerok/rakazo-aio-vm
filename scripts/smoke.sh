@@ -9,7 +9,12 @@ MODE=${1:-compose}
 mkdir -p smoke-out
 log() { echo "[smoke] $*"; }
 
-if [ "$MODE" = aio ]; then
+if [ "$MODE" = single ]; then
+  # 单文件版：根目录 docker-compose.yml，无 .env
+  docker compose up -d
+  ps_cmd() { docker compose ps; }
+  logs_cmd() { docker compose logs --tail=200 api web migrate supervisor; }
+elif [ "$MODE" = aio ]; then
   (cd aio && docker compose -f compose.aio.yml up -d --build)
   ps_cmd() { (cd aio && docker compose -f compose.aio.yml ps); }
   logs_cmd() { (cd aio && docker compose -f compose.aio.yml logs --tail=200); }

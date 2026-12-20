@@ -8,7 +8,8 @@
 
 | 形态 | 路径 | 适合 | 代价 |
 |---|---|---|---|
-| **Docker 一键包（推荐）** | `compose/` | 已有 Docker 的机器（fnOS/PVE LXC/云主机） | 多容器，明示不装单容器；supervisor 持 docker.sock（官方设计） |
+| **单文件 compose（推荐）** | 根目录 `docker-compose.yml` | 已有 Docker 的机器，一个文件不要 .env | 多容器，明示不装单容器；supervisor 持 docker.sock（官方设计） |
+| Docker 一键包（带脚本） | `compose/` | 想要 start/stop/backup 脚本 | 同上，配置在 `.env` |
 | VM qcow2 | `vm/` | PVE/飞牛/群晖虚拟机导入即用 | 首启装 Docker+拉镜像 5–30 分钟；占 4C/8G/40G |
 | AIO 单容器（实验） | `aio/` | 尝鲜演示 | **--privileged，等同宿主 root**，内嵌 dockerd；勿长期/勿公网 |
 
@@ -19,12 +20,18 @@ Rakazo 的 bot 桌面是 supervisor 通过宿主 `/var/run/docker.sock` 起的 s
 唯一字面单容器是 DinD（容器里跑 dockerd 再起全栈），即 `aio/` 实验版——
 privileged 权限面比 compose 版更大、升级/备份更绕，所以只作实验，推荐 compose 或 VM。
 
-## 快速开始（compose 版）
+## 快速开始（单文件 compose，不要 .env）
 
 ```bash
-cd compose && ./start.sh        # 首启拉约 1.4GB 镜像，自动生成密钥
+mkdir rakazo && cd rakazo
+curl -O https://raw.githubusercontent.com/izerok/rakazo-aio-vm/main/docker-compose.yml
+docker compose up -d            # 首启拉约 1.4GB 镜像，自动生成密钥存进数据卷
 # 打开 http://127.0.0.1:5173 注册首个账号 → 设置→模型 连模型 → 建 bot 发任务
 ```
+
+局域网访问、预置模型 key、关注册、升级的改法全写在文件头注释里，改文件本身即可。
+
+带脚本版：`cd compose && ./start.sh`（配置在 `.env`，另有 stop/backup 脚本）。
 
 局域网/域名访问改 `compose/.env`（注释里有三种口径），改完重跑 `./start.sh`。
 首个账号建好后把 `SIGNUPS_ENABLED=false` 关注册。停：`./stop.sh`；备份：`./backup.sh`。
